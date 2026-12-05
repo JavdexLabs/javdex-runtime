@@ -47,4 +47,8 @@ CI 只准备 Draft；维护者在该次完整源码检出执行 `node scripts/pu
 
 来源锁位于 `runtimes/distributions/`。原始上游包不重新打包，保留既有安装摘要身份；CUDA 另附 NVIDIA 条款，不能将引擎 MIT 许可用于 NVIDIA 组件。新 FFmpeg 包的构建身份不同，必须使用新目录及摘要。播放器归档包含签名后的真实二进制，不能与源码包中的 pre-sign 输入摘要混用。
 
+Haas 单独使用 `speech-0.12.0-r1`，来源固定于 `runtimes/distributions/haas.lock.json`。Windows x64 包收录原始 `speech.exe`、`speech.dll` 和来自固定 Whisper Vulkan 发行的加载器及许可。macOS 15+ arm64 Metal、Linux x64 CPU 保留上游原包，Silero VAD GGUF 按原字节镜像。Intel Mac、Linux arm64 和 macOS 15 以下版本的 Haas 构建不在支持范围。Haas 识别权重只用于原生检查，发行附件包含小型 VAD 权重。
+
+`Preserve fixed Javdex dependencies` 工作流选择 `haas=true`，留空 `artifacts_run`。三个原生目标的 CPU worker 和 VAD 检查通过后准备 Draft，GPU 推理另行验收。维护者在相同提交执行 `node scripts/publish-distributions.mjs finalize <run ID> --haas` 核验并公开固定发行。已公开的 Whisper 和 Silero 旧发行保持各自的固定身份。
+
 若原生构建全部成功但 Draft 上传/发布阶段失败，可在手动工作流输入 `artifacts_run` 指定原构建 run。恢复流程逐项确认合同、两个 macOS、三个 FFmpeg、四个播放器目标和镜像任务均成功，并以 git diff 确认全部构建配方、来源锁与许可输入未改变，再下载原产物、重新计算摘要并准备 Draft。失败/取消/跳过的原生目标不能复用。发行清单分别记录原生构建与发布的真实提交、run 和结果；原构建 run 的发布失败不会伪记为成功。最终门禁要求本次发布 CI 成功并重新核验原构建证据。

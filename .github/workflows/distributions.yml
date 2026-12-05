@@ -2,6 +2,11 @@ name: Preserve fixed Javdex dependencies
 on:
   workflow_dispatch:
     inputs:
+      haas:
+        description: Prepare only the pinned Haas engine and VAD release
+        required: false
+        default: false
+        type: boolean
       artifacts_run:
         description: Optional completed run with all native build jobs successful; identical build inputs are required
         required: false
@@ -22,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm test
   mirror:
-    if: inputs.artifacts_run == ''
+    if: inputs.artifacts_run == '' && !inputs.haas
     needs: contracts
     runs-on: ubuntu-24.04
     steps:
@@ -38,7 +43,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   mac:
-    if: inputs.artifacts_run == ''
+    if: inputs.artifacts_run == '' && !inputs.haas
     needs: contracts
     strategy:
       fail-fast: false
@@ -64,7 +69,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   ffmpeg:
-    if: inputs.artifacts_run == ''
+    if: inputs.artifacts_run == '' && !inputs.haas
     needs: contracts
     strategy:
       fail-fast: false
@@ -102,7 +107,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   playback:
-    if: inputs.artifacts_run == ''
+    if: inputs.artifacts_run == '' && !inputs.haas
     needs: contracts
     strategy:
       fail-fast: false
@@ -130,9 +135,51 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 30
+  haas-assemble:
+    if: inputs.haas && inputs.artifacts_run == ''
+    needs: contracts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - run: node scripts/haas-distribution.mjs prepare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: haas-distribution
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+  haas-native:
+    if: inputs.haas && inputs.artifacts_run == ''
+    needs: haas-assemble
+    name: haas-native-${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            target: win32-x64
+          - runner: macos-15
+            target: darwin-arm64
+          - runner: ubuntu-24.04
+            target: linux-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: haas-distribution
+          path: dist
+      - run: node scripts/haas-distribution.mjs smoke ${{ matrix.target }}
   stage:
-    if: always() && needs.contracts.result == 'success' && (inputs.artifacts_run != '' || (needs.mirror.result == 'success' && needs.mac.result == 'success' && needs.ffmpeg.result == 'success' && needs.playback.result == 'success'))
-    needs: [contracts, mirror, mac, ffmpeg, playback]
+    if: always() && needs.contracts.result == 'success' && ((inputs.haas && inputs.artifacts_run == '' && needs.haas-assemble.result == 'success' && needs.haas-native.result == 'success') || (!inputs.haas && (inputs.artifacts_run != '' || (needs.mirror.result == 'success' && needs.mac.result == 'success' && needs.ffmpeg.result == 'success' && needs.playback.result == 'success'))))
+    needs: [contracts, mirror, mac, ffmpeg, playback, haas-assemble, haas-native]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -150,7 +197,7 @@ jobs:
           merge-multiple: true
           run-id: ${{ inputs.artifacts_run || github.run_id }}
           github-token: ${{ github.token }}
-      - run: node scripts/publish-distributions.mjs stage
+      - run: node scripts/publish-distributions.mjs stage ${{ inputs.haas && '--haas' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           JAVDEX_BUILD_RUN: ${{ inputs.artifacts_run }}

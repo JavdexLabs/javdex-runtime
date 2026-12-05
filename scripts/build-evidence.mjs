@@ -12,7 +12,8 @@ export function verifyBuildJobs(jobs) {
     assert.equal(matches[0].conclusion, 'success', 'Unverified build job: ' + name)
   }
   // A publication failure is recoverable, but never a failed/skipped native build.
-  assert.ok(jobs.every(job => buildJobs.includes(job.name) || job.name === 'stage'))
+  assert.ok(jobs.every(job => buildJobs.includes(job.name) || job.name === 'stage'
+    || job.name.startsWith('haas-') && job.conclusion === 'skipped'))
 }
 export function verifiedBuildRun(runId, commit, api) {
   assert.match(String(runId), /^[1-9][0-9]+$/)

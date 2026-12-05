@@ -1,0 +1,73 @@
+{
+  "release": "speech-0.12.0-r1",
+  "speechCommit": "a2f6aaa095597b612d680deaf725bce0eb203bb0",
+  "ggmlCommit": "2e0321200c448d94b3528ff69e432125967a8430",
+  "targets": {
+    "win32-x64": {
+      "name": "speech-0.12.0-windows-x64-vulkan.zip",
+      "url": "https://github.com/nyosegawa/speech.cpp/releases/download/v0.12.0/speech-0.12.0-windows-x64-vulkan.zip",
+      "bytes": 29790865,
+      "sha256": "5270153c3ba690953a29469188c537fe3e801330ba52cae02dd525e298b2b5a9",
+      "backend": "vulkan"
+    },
+    "darwin-arm64": {
+      "name": "speech-0.12.0-macos-arm64-metal.zip",
+      "url": "https://github.com/nyosegawa/speech.cpp/releases/download/v0.12.0/speech-0.12.0-macos-arm64-metal.zip",
+      "bytes": 6348450,
+      "sha256": "ad996ece16f77800b832db1dd54c87c0d8309db1cca357aeec5d9f81ed954879",
+      "backend": "metal",
+      "minimumMacOS": "15.0"
+    },
+    "linux-x64": {
+      "name": "speech-0.12.0-linux-x64-cpu.zip",
+      "url": "https://github.com/nyosegawa/speech.cpp/releases/download/v0.12.0/speech-0.12.0-linux-x64-cpu.zip",
+      "bytes": 6590101,
+      "sha256": "1878b161da41d766d882351377df2c2f51a7da15d99903c2813f71c24cdb8dab",
+      "backend": "cpu"
+    }
+  },
+  "windowsLoader": {
+    "name": "whisper-b5130-r1-win32-x64-vulkan.zip",
+    "url": "https://github.com/JavdexLabs/javdex-runtime/releases/download/whisper-b5130-r1/whisper-b5130-r1-win32-x64-vulkan.zip",
+    "bytes": 18095994,
+    "sha256": "4ebbd89cd9ce82685482b7c63be1ebeb13f5d91ee1e46c451f76bc809b36bfc5"
+  },
+  "windowsFiles": {
+    "speech.exe": "651c565c693b86ea7e7b8529a689d9505597e87523e67b61a0004eff63e9f245",
+    "speech.dll": "53587795cb33623a0bc7e2a8b8c3b27cc738c7a70db236e44e1cb284ca28c285",
+    "vulkan-1.dll": "31862137c4179dcdbba782760f3e401f9fb526477947079d7f63987864f9b0eb",
+    "LICENSE-vulkan-loader.txt": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece"
+  },
+  "vad": {
+    "name": "silero-vad-309K-v6.2-F32.gguf",
+    "url": "https://huggingface.co/sakasegawa/Silero-VAD-GGUF/resolve/7fcb7aa2a70c312f8579fc987b3e1cdecf9321ca/silero-vad-309K-v6.2-F32.gguf",
+    "bytes": 1238624,
+    "sha256": "2fc312514e5fc4fa4ffd02b25c76a4853fa4130e8fb9777d01502183b01238cb"
+  },
+  "smokeModel": {
+    "name": "Haas-616M-ja-v1.0-Q4_K.gguf",
+    "url": "https://huggingface.co/sakasegawa/Haas-ja-v1.0-GGUF/resolve/8cd7a68b89e6e602a8dbad980d0e048cdd998169/Haas-616M-ja-v1.0-Q4_K.gguf",
+    "bytes": 351901216,
+    "sha256": "d24d53f29b75214a933ff482b0de1217e0a800f4118cca39ad6cf03609a89d6f"
+  },
+  "licenses": [
+    {
+      "name": "LICENSE-speech.txt",
+      "url": "https://raw.githubusercontent.com/nyosegawa/speech.cpp/a2f6aaa095597b612d680deaf725bce0eb203bb0/LICENSE",
+      "bytes": 1067,
+      "sha256": "688f8aca0abe167966d277ed00bd594a5a51b028a4fbc1516ff9de7ef05c521a"
+    },
+    {
+      "name": "LICENSE-ggml.txt",
+      "url": "https://raw.githubusercontent.com/nyosegawa/ggml/2e0321200c448d94b3528ff69e432125967a8430/LICENSE",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "name": "LICENSE-silero.txt",
+      "url": "https://raw.githubusercontent.com/snakers4/silero-vad/1e261b036686cd0017d500ee96acd1c4ba572a9d/LICENSE",
+      "bytes": 1075,
+      "sha256": "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b"
+    }
+  ]
+}
